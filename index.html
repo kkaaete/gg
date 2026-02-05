@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUÁ POKER - TV Edition</title>
+    <style>
+        /* CSS OTIMIZADO PARA TVS ANTIGAS (720p / 1080p) */
+        :root {
+            --zoom-level: 1;
+        }
+
+        body {
+            font-family: 'Arial Black', Gadget, sans-serif;
+            background-color: #000;
+            color: #fff;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .app-container {
+            display: table;
+            width: 100%;
+            height: 100vh;
+            border-collapse: collapse;
+            zoom: var(--zoom-level);
+            padding: 2vh;
+            box-sizing: border-box;
+        }
+
+        .timer-section {
+            display: table-cell;
+            width: 70%;
+            vertical-align: middle;
+            text-align: center;
+            border-right: 2px solid #333;
+            padding: 20px;
+            position: relative;
+        }
+
+        .prize-section {
+            display: table-cell;
+            width: 30%;
+            vertical-align: top;
+            background-color: #080808;
+            padding: 2vh;
+        }
+
+        /* HEADER */
+        .header { margin-bottom: 2vh; text-align: left; }
+        .logo-text { color: #fbbf24; font-size: 6vh; font-weight: 900; margin: 0; line-height: 1; }
+        .status-badge { 
+            float: right; 
+            background: #fbbf24; 
+            color: #000;
+            padding: 1vh 3vh; 
+            border-radius: 8px; 
+            font-size: 4vh; 
+            font-weight: 900;
+        }
+
+        /* TIMER PRINCIPAL */
+        .display-container { margin: 2vh 0; }
+        .timer-text {
+            font-size: 25vh;
+            font-weight: 900;
+            color: #fff;
+            line-height: 0.9;
+            margin: 0;
+            letter-spacing: -5px;
+        }
+
+        /* OVERLAY DE CONTAGEM REGRESSIVA */
+        #countdown-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50vh;
+            font-weight: 900;
+            color: #ff0000;
+            display: none;
+            z-index: 100;
+            text-shadow: 0 0 50px rgba(255, 0, 0, 0.8);
+        }
+
+        /* BLINDS */
+        .blinds-row {
+            display: table;
+            width: 100%;
+            margin-top: 1vh;
+            background: #111;
+            border-radius: 15px;
+            padding: 2vh 0;
+        }
+        .blind-item { display: table-cell; width: 45%; vertical-align: middle; }
+        .blind-label { color: #aaa; text-transform: uppercase; font-size: 3vh; display: block; }
+        .blind-value { font-size: 12vh; font-weight: 900; color: #fbbf24; line-height: 1; }
+        
+        /* CONTROLES */
+        .controls { margin-top: 3vh; }
+        .btn {
+            padding: 2vh 3vh;
+            font-size: 2.5vh;
+            font-weight: bold;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin: 0.5vh;
+        }
+        .btn-main { background-color: #fbbf24; color: #000; }
+        .btn-nav { background-color: #333; color: #fff; }
+        .btn-tool { background-color: #111; color: #666; font-size: 1.5vh; }
+
+        /* PREMIAÇÃO */
+        .prize-title { font-size: 3.5vh; font-weight: 900; color: #fbbf24; border-bottom: 2px solid #333; padding-bottom: 1vh; margin-bottom: 2vh; }
+        .prize-input { width: 100%; background: #222; border: 2px solid #444; color: #fff; padding: 1.5vh; font-size: 4vh; font-weight: bold; text-align: center; }
+        
+        .prize-card {
+            background: #111;
+            border-left: 10px solid #444;
+            padding: 1.5vh;
+            margin-bottom: 1vh;
+        }
+        .prize-card.first { border-left-color: #fbbf24; background: #1a1608; }
+        .prize-val { font-size: 3.5vh; font-weight: bold; color: #fff; }
+        .first .prize-val { color: #fbbf24; font-size: 4.5vh; }
+
+        .prize-list-scroll { height: 55vh; overflow-y: auto; }
+
+        .text-red { color: #ff0000 !important; }
+        .blink { animation: blink-animation 1s infinite; }
+        @keyframes blink-animation { 50% { opacity: 0.3; } }
+    </style>
+</head>
+<body>
+
+    <div class="app-container" id="main-app">
+        <div class="timer-section">
+            <div id="countdown-overlay">10</div>
+
+            <div class="header">
+                <span id="status-fase" class="status-badge">NÍVEL 1</span>
+                <h1 class="logo-text">JUÁ POKER</h1>
+                <div style="color: #666; font-size: 3vh; font-weight: bold;">PRÓXIMO: <span id="next-display" style="color: #999;">100 / 200</span></div>
+            </div>
+
+            <div class="display-container">
+                <p id="display" class="timer-text">20:00</p>
+                
+                <div class="blinds-row" id="blinds-box">
+                    <div class="blind-item">
+                        <span class="blind-label">SMALL</span>
+                        <span id="sb-display" class="blind-value">50</span>
+                    </div>
+                    <div class="blind-item" id="blind-divider" style="width: 10%; color: #333; font-size: 8vh;">/</div>
+                    <div class="blind-item">
+                        <span class="blind-label">BIG</span>
+                        <span id="bb-display" class="blind-value">100</span>
+                    </div>
+                </div>
+                <div id="interval-msg" style="display:none; font-size: 15vh; font-weight: 900; color: #fbbf24;">INTERVALO</div>
+            </div>
+
+            <div class="controls">
+                <button onclick="prevLevel()" class="btn btn-nav">Anterior</button>
+                <button id="btn-play" onclick="toggleTimer()" class="btn btn-main" style="min-width: 250px;">INICIAR</button>
+                <button onclick="nextLevelManual()" class="btn btn-nav">Próximo</button>
+                <br>
+                <button onclick="toggleFullScreen()" class="btn btn-tool">Tela Cheia (F11)</button>
+                <button onclick="adjustZoom(0.1)" class="btn btn-tool">Zoom +</button>
+                <button onclick="adjustZoom(-0.1)" class="btn btn-tool">Zoom -</button>
+                <button onclick="resetTimer()" class="btn btn-tool">Resetar Tempo</button>
+            </div>
+        </div>
+
+        <div class="prize-section">
+            <h2 class="prize-title">PREMIAÇÃO</h2>
+            <input type="number" id="total-pot" class="prize-input" oninput="calculatePrizes()" placeholder="POTE R$">
+            
+            <div style="margin: 2vh 0; text-align: center;">
+                <div style="font-size: 2.5vh; margin-bottom: 1vh;">GANHADORES: <b id="num-winners-txt" style="color:#fbbf24">4</b></div>
+                <button onclick="changeWinners(1)" class="btn btn-nav" style="padding: 1vh 2vh;">+</button>
+                <button onclick="changeWinners(-1)" class="btn btn-nav" style="padding: 1vh 2vh;">-</button>
+            </div>
+
+            <div id="prize-list" class="prize-list-scroll"></div>
+        </div>
+    </div>
+
+    <audio id="audio-player"></audio>
+    <audio id="audio-gongo" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+    <audio id="audio-tick" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+    <!-- Som de suspense para contagem -->
+    <audio id="audio-suspense" src="https://assets.mixkit.co/active_storage/sfx/2551/2551-preview.mp3"></audio>
+
+    <script>
+        var structure = [
+            { level: 1, sb: 50, bb: 100, time: 1200 },
+            { level: 2, sb: 100, bb: 200, time: 1200 },
+            { level: 3, sb: 150, bb: 300, time: 1200 },
+            { level: 4, sb: 200, bb: 400, time: 1200 },
+            { level: 5, sb: 300, bb: 600, time: 1200 },
+            { level: 6, sb: 400, bb: 800, time: 1200, note: "Fim do Rebuy" },
+            { level: "INTERVALO", sb: 0, bb: 0, time: 600, isBreak: true },
+            { level: 7, sb: 500, bb: 1000, time: 1200 },
+            { level: 8, sb: 700, bb: 1400, time: 1200 },
+            { level: 9, sb: 1000, bb: 2000, time: 1200 },
+            { level: 10, sb: 1200, bb: 2400, time: 1200 },
+            { level: 11, sb: 1500, bb: 3000, time: 1200 },
+            { level: 12, sb: 2000, bb: 4000, time: 1200 },
+            { level: 13, sb: 2500, bb: 5000, time: 1200 },
+            { level: 14, sb: 3000, bb: 6000, time: 1200 },
+            { level: 15, sb: 4000, bb: 8000, time: 1200 },
+            { level: 16, sb: 5000, bb: 10000, time: 1200 },
+            { level: 17, sb: 7000, bb: 14000, time: 1200 },
+            { level: 18, sb: 10000, bb: 20000, time: 1200 },
+            { level: 19, sb: 12000, bb: 24000, time: 1200 },
+            { level: 20, sb: 15000, bb: 30000, time: 1200 },
+            { level: 21, sb: 20000, bb: 40000, time: 1200 },
+            { level: 22, sb: 25000, bb: 50000, time: 1200 },
+            { level: 23, sb: 35000, bb: 70000, time: 1200 },
+            { level: 24, sb: 45000, bb: 90000, time: 1200 },
+            { level: 25, sb: 60000, bb: 120000, time: 1200 }
+        ];
+
+        var fixedPrizes = {
+            1: [100], 2: [70, 30], 3: [50, 30, 20], 4: [45, 25, 18, 12], 5: [40, 22, 16, 12, 10]
+        };
+
+        var currentLevelIndex = 0;
+        var timeLeft = structure[0].time; 
+        var isRunning = false;
+        var timerId = null;
+        var numWinners = 4;
+        var currentZoom = 1;
+
+        function adjustZoom(val) {
+            currentZoom += val;
+            document.getElementById('main-app').style.zoom = currentZoom;
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function playGongo() {
+            var gongo = document.getElementById('audio-gongo');
+            gongo.currentTime = 0;
+            gongo.play().catch(function(e){});
+        }
+
+        function playTick() {
+            var tick = document.getElementById('audio-tick');
+            tick.currentTime = 0;
+            tick.play().catch(function(e){});
+        }
+
+        function playSuspense() {
+            var s = document.getElementById('audio-suspense');
+            s.currentTime = 0;
+            s.play().catch(function(e){});
+        }
+
+        function updateDisplay() {
+            var mins = Math.floor(timeLeft / 60);
+            var secs = timeLeft % 60;
+            var displayEl = document.getElementById('display');
+            var overlay = document.getElementById('countdown-overlay');
+
+            displayEl.innerHTML = (mins < 10 ? "0" + mins : mins) + ":" + (secs < 10 ? "0" + secs : secs);
+
+            var current = structure[currentLevelIndex];
+            var next = structure[currentLevelIndex + 1];
+
+            // Atualiza status e blinds
+            if (current.isBreak) {
+                document.getElementById('status-fase').innerHTML = 'INTERVALO';
+                document.getElementById('blinds-box').style.display = 'none';
+                document.getElementById('interval-msg').style.display = 'block';
+            } else {
+                document.getElementById('status-fase').innerHTML = 'NÍVEL ' + current.level;
+                document.getElementById('blinds-box').style.display = 'table';
+                document.getElementById('interval-msg').style.display = 'none';
+                document.getElementById('sb-display').innerHTML = current.sb.toLocaleString();
+                document.getElementById('bb-display').innerHTML = current.bb.toLocaleString();
+            }
+
+            // Próximo Nível
+            if (next) {
+                if (next.isBreak) {
+                    document.getElementById('next-display').innerHTML = "INTERVALO";
+                } else {
+                    document.getElementById('next-display').innerHTML = next.sb.toLocaleString() + ' / ' + next.bb.toLocaleString();
+                }
+            } else {
+                document.getElementById('next-display').innerHTML = "FIM";
+            }
+
+            // Lógica de Contagem Regressiva 10s
+            if (timeLeft <= 10 && timeLeft > 0 && isRunning) {
+                overlay.innerHTML = timeLeft;
+                overlay.style.display = 'block';
+                displayEl.className = "timer-text text-red blink";
+                playSuspense();
+            } else {
+                overlay.style.display = 'none';
+                displayEl.className = "timer-text";
+            }
+        }
+
+        function toggleTimer() {
+            if (isRunning) {
+                clearInterval(timerId);
+                document.getElementById('btn-play').innerHTML = "CONTINUAR";
+            } else {
+                if (timeLeft === structure[currentLevelIndex].time) {
+                    playGongo();
+                }
+                timerId = setInterval(function() {
+                    timeLeft--;
+                    if (timeLeft <= 0) nextLevel();
+                    updateDisplay();
+                }, 1000);
+                document.getElementById('btn-play').innerHTML = "PAUSAR";
+            }
+            isRunning = !isRunning;
+        }
+
+        function nextLevel() {
+            if (currentLevelIndex < structure.length - 1) {
+                currentLevelIndex++;
+                timeLeft = structure[currentLevelIndex].time;
+                playGongo();
+                updateDisplay();
+            } else {
+                clearInterval(timerId);
+                isRunning = false;
+                document.getElementById('btn-play').innerHTML = "FIM";
+            }
+        }
+
+        function nextLevelManual() { nextLevel(); if (!isRunning) updateDisplay(); }
+        function prevLevel() { if (currentLevelIndex > 0) { currentLevelIndex--; timeLeft = structure[currentLevelIndex].time; updateDisplay(); } }
+        function resetTimer() { clearInterval(timerId); isRunning = false; timeLeft = structure[currentLevelIndex].time; document.getElementById('btn-play').innerHTML = "INICIAR"; updateDisplay(); }
+
+        function changeWinners(n) {
+            numWinners += n;
+            if (numWinners < 1) numWinners = 1;
+            if (numWinners > 10) numWinners = 10;
+            document.getElementById('num-winners-txt').innerText = numWinners;
+            calculatePrizes();
+        }
+
+        function calculatePrizes() {
+            var pot = parseFloat(document.getElementById('total-pot').value) || 0;
+            var list = document.getElementById('prize-list');
+            list.innerHTML = '';
+            var pcts = fixedPrizes[numWinners] || [];
+            
+            if (pcts.length === 0) {
+                var totalParts = 0;
+                for(var i=1; i<=numWinners; i++) totalParts += (1 / i);
+                for(var i=1; i<=numWinners; i++) {
+                    pcts.push(Math.round(((1 / i) / totalParts) * 100));
+                }
+                var sum = pcts.reduce((a, b) => a + b, 0);
+                pcts[0] += (100 - sum);
+            }
+
+            for (var i = 0; i < pcts.length; i++) {
+                var val = pot * (pcts[i] / 100);
+                var card = document.createElement('div');
+                card.className = "prize-card" + (i === 0 ? " first" : "");
+                card.innerHTML = `<span style="font-size:2vh; color:#888;">${i+1}º LUGAR (${pcts[i]}%)</span><div class="prize-val">R$ ${val.toLocaleString('pt-BR', {minimumFractionDigits: 2})}</div>`;
+                list.appendChild(card);
+            }
+        }
+
+        updateDisplay();
+        calculatePrizes();
+    </script>
+</body>
+</html>
